@@ -2,31 +2,6 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import '../domain/visit.dart';
 
-class Stub implements HttpClientAdapter {
-  Stub({this.failures = const int.fromEnvironment('FAIL_FIRST')});
-  int failures;
-  final accepted = <String>{};
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    await requestStream?.drain<void>();
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    final id = options.headers['Idempotency-Key'] as String;
-    if (!accepted.contains(id) && failures > 0) {
-      failures--;
-      return ResponseBody.fromString('Unavailable', 503);
-    }
-    accepted.add(id);
-    return ResponseBody.fromString(id, 200);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
 class Api implements Gateway {
   Api(this.client);
   final Dio client;

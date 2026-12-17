@@ -49,9 +49,13 @@ The local Dio adapter consumes multipart requests and acknowledges the visit UUI
 
 ## Architecture and storage
 
+- **Application** (`lib/app`) configures dependencies with get_it and providers, sets the Material theme and handles lifecycle events.
+- **Shared infrastructure** (`lib/core`) opens and migrates SQLite, configures Dio and the local stub, and interprets connectivity changes.
+- **Visits** (`lib/features/visits`) contains the presentation, domain and data layers described below.
+
 - **Presentation** uses Material 3 and three BLoCs. VisitsBloc observes SQLite changes, LogVisitBloc manages photo selection and saving, and SyncBloc serializes upload passes and schedules retries. Freezed generates immutable values and event types.
 - **Domain** defines the visit, journal and upload contracts. SyncService applies retry and acknowledgment rules independently of Flutter.
-- **Data** implements the journal with sqflite and uploads through Dio. The app wires dependencies in main.dart with get_it and providers. For a real service, replace the stub adapter, configure the endpoint and enforce durable server-side idempotency using the supplied UUID.
+- **Data** implements the journal with sqflite and uploads through Dio. For a real service, replace the stub adapter, configure the endpoint and enforce durable server-side idempotency using the supplied UUID.
 - **Persistence** uses one atomic row insert for metadata and any optional JPEG and thumbnail. List queries skip full images. The database stores epoch timestamps, attempt counts, retry deadlines and errors. Photos consume device storage. Clearing app data or uninstalling removes local records.
 - **Recovery** runs after startup, resume, save and reconnection. Interrupted uploads return to pending. The queue includes previous days even though the UI only shows today. Transient failures back off for 5, 10, 20, 40, 80 and 160 seconds, then five minutes unless a longer server delay applies. Permanent client errors wait for manual retry. No background worker runs after termination.
 

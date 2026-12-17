@@ -1,3 +1,4 @@
+import 'package:id8nxt_home_task/core/network/client.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';

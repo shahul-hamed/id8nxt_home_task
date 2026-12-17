@@ -1,3 +1,4 @@
+import '../../../core/database/app_database.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:sqflite/sqflite.dart';
@@ -7,35 +8,9 @@ class Store implements Journal {
   Store(this.db);
   final Database db;
   final _changes = StreamController<void>.broadcast();
-  static Future<Store> open(String path) async => Store(
-    await openDatabase(
-      path,
-      version: 2,
-      onCreate: (db, _) => _create(db),
-      onUpgrade: (db, oldVersion, _) async {
-        if (oldVersion < 2) {
-          await db.execute('ALTER TABLE visits RENAME TO old_visits');
-          await db.execute('DROP INDEX chronology');
-          await db.execute('DROP INDEX backlog');
-          await _create(db);
-          await db.execute(
-            'INSERT INTO visits ($columns,image,thumb) SELECT $columns,image,thumb FROM old_visits',
-          );
-          await db.execute('DROP TABLE old_visits');
-        }
-      },
-    ),
-  );
-  static Future<void> _create(Database db) async {
-    await db.execute(
-      'CREATE TABLE visits(id TEXT PRIMARY KEY,shop TEXT NOT NULL,outcome TEXT NOT NULL,note TEXT NOT NULL,created INTEGER NOT NULL,status TEXT NOT NULL,retries INTEGER NOT NULL,due INTEGER,error TEXT,synced INTEGER,image BLOB,thumb BLOB)',
-    );
-    await db.execute('CREATE INDEX chronology ON visits(created)');
-    await db.execute('CREATE INDEX backlog ON visits(status,due)');
-  }
-
-  static const columns =
-      'id,shop,outcome,note,created,status,retries,due,error,synced';
+  static Future<Store> open(String path) async =>
+      Store(await AppDatabase.open(path));
+  static const columns = AppDatabase.columns;
   @override
   Future<void> save(Visit visit, Photos? photos) async {
     await db.insert('visits', {

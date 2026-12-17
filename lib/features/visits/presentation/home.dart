@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,9 +9,6 @@ import 'blocs.dart';
 import 'state.dart';
 import 'form.dart';
 
-const navy = Color(0xff16324f),
-    teal = Color(0xff00796b),
-    paper = Color(0xfff5f7fa);
 const bold = TextStyle(fontWeight: FontWeight.w700);
 
 class Home extends StatefulWidget {
